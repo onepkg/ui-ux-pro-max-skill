@@ -1,0 +1,186 @@
+# 色彩调色板管理
+
+定义、提取和实施品牌色彩的指南。
+
+## 色彩系统结构
+
+### 层级结构
+```
+Primary Colors (1-2)
+├── Main brand color - Used for CTAs, headers, key elements
+└── Supporting primary - Secondary emphasis
+
+Secondary Colors (2-3)
+├── Accent colors - Highlights, interactive states
+└── Supporting visuals - Icons, illustrations
+
+Neutral Palette (3-5)
+├── Background colors - Page, card, modal backgrounds
+├── Text colors - Headings, body, muted text
+└── UI elements - Borders, dividers, shadows
+
+Semantic Colors (4)
+├── Success - #22C55E (green)
+├── Warning - #F59E0B (amber)
+├── Error - #EF4444 (red)
+└── Info - #3B82F6 (blue)
+```
+
+## 色彩文档格式
+
+### Markdown 表格
+```markdown
+| Name | Hex | RGB | HSL | Usage |
+|------|-----|-----|-----|-------|
+| Primary Blue | #2563EB | rgb(37,99,235) | hsl(217,91%,53%) | CTAs, links |
+```
+
+### CSS 变量
+```css
+:root {
+  /* Primary */
+  --color-primary: #2563EB;
+  --color-primary-light: #3B82F6;
+  --color-primary-dark: #1D4ED8;
+
+  /* Secondary */
+  --color-secondary: #8B5CF6;
+  --color-accent: #F59E0B;
+
+  /* Neutral */
+  --color-background: #FFFFFF;
+  --color-surface: #F9FAFB;
+  --color-text-primary: #111827;
+  --color-text-secondary: #6B7280;
+  --color-border: #E5E7EB;
+}
+```
+
+### Tailwind 配置
+```javascript
+colors: {
+  primary: {
+    DEFAULT: '#2563EB',
+    50: '#EFF6FF',
+    100: '#DBEAFE',
+    500: '#3B82F6',
+    600: '#2563EB',
+    700: '#1D4ED8',
+  }
+}
+```
+
+## 可访问性要求
+
+### 对比度比率 (WCAG 2.1)
+| 级别 | 正常文本 | 大号文本 | UI 组件 |
+|-------|-------------|------------|---------------|
+| AA | 4.5:1 | 3:1 | 3:1 |
+| AAA | 7:1 | 4.5:1 | 4.5:1 |
+
+### 检查对比度
+```javascript
+// Formula for relative luminance
+function luminance(r, g, b) {
+  const [rs, gs, bs] = [r, g, b].map(v => {
+    v /= 255;
+    return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4);
+  });
+  return 0.2126 * rs + 0.7152 * gs + 0.0722 * bs;
+}
+
+function contrastRatio(l1, l2) {
+  const lighter = Math.max(l1, l2);
+  const darker = Math.min(l1, l2);
+  return (lighter + 0.05) / (darker + 0.05);
+}
+```
+
+## 色彩提取
+
+### 从图片提取
+使用 `extract-colors.cjs` 脚本：
+1. 加载图片文件
+2. 使用 k-means 聚类提取主色调
+3. 映射到最接近的品牌色彩
+4. 报告合规百分比
+
+### 从品牌指南提取
+解析 markdown 以提取：
+- 表格中的十六进制值
+- CSS 变量定义
+- 色彩名称和用途描述
+
+## 品牌合规性验证
+
+### 规则
+1. **主色占比**：设计的 60-70%
+2. **次要色占比**：设计的 20-30%
+3. **强调色占比**：设计的 5-10%
+4. **非品牌容忍度**：最多 20% 非调色板色彩
+
+### 验证输出
+```json
+{
+  "compliance": 85,
+  "colors": {
+    "brand": ["#2563EB", "#8B5CF6", "#FFFFFF"],
+    "offBrand": ["#FF5500"],
+    "dominant": "#2563EB"
+  },
+  "issues": [
+    "Off-brand color #FF5500 detected (15% coverage)",
+    "Primary color underused (45% vs 60% target)"
+  ]
+}
+```
+
+## 色彩使用指南
+
+### 注意事项（应做）
+- 使用主色用于主要 CTA 和关键元素
+- 保持一致的悬停/激活状态
+- 测试所有组合以确保可访问性
+- 记录色彩决策
+
+### 注意事项（不应做）
+- 在单个组件中使用超过 2-3 种色彩
+- 无意中混合暖色和冷色调
+- 使用纯黑色 (#000) 作为文本（使用 #111 或类似色）
+- 仅依赖色彩传达含义（同时使用图标/文本）
+
+## 调色板示例
+
+### 科技/SaaS
+```
+Primary: #2563EB (Blue)
+Secondary: #8B5CF6 (Purple)
+Accent: #10B981 (Emerald)
+Background: #F9FAFB
+Text: #111827
+```
+
+### 营销/创意
+```
+Primary: #F97316 (Orange)
+Secondary: #EC4899 (Pink)
+Accent: #14B8A6 (Teal)
+Background: #FFFFFF
+Text: #1F2937
+```
+
+### 专业/企业
+```
+Primary: #1E40AF (Navy)
+Secondary: #475569 (Slate)
+Accent: #0EA5E9 (Sky)
+Background: #F8FAFC
+Text: #0F172A
+```
+
+## 工具和资源
+
+- [Coolors](https://coolors.co) - 调色板生成
+- [WebAIM Contrast Checker](https://webaim.org/resources/contrastchecker/)
+- [Tailwind Color Reference](https://tailwindcss.com/docs/customizing-colors)
+- [Color Hunt](https://colorhunt.co) - 精选调色板
